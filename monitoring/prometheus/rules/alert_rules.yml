@@ -1,0 +1,43 @@
+
+groups:
+  - name: proshop_alerts
+    rules:
+      # 1. Backend Down
+      - alert: BackendDown
+        expr: up{job="backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "ProShop Backend is DOWN"
+          description: "Prometheus cannot scrape the Backend."
+
+      # 2. High CPU Usage
+      - alert: HighCPUUsage
+        expr: rate(process_cpu_seconds_total{job="backend"}[5m]) * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High Backend CPU Usage"
+          description: "Backend CPU usage exceeds 85% of one CPU core."
+
+      # 3. High Memory Usage
+      - alert: HighMemoryUsage
+        expr: process_resident_memory_bytes{job="backend"} / 1024 / 1024 > 500
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High Backend Memory Usage"
+          description: "Backend memory usage exceeds 500 MB."
+
+      # 4. High Response Time
+      - alert: HighResponseTime
+        expr: histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{job="backend"}[5m]))) > 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High HTTP Response Time"
+          description: "95th percentile response time exceeds 1 second."
